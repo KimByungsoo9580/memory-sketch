@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>추억스케치</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:">
+<meta name="description" content="산책, 데이트, 여행 사진을 순서대로 놓으면 한 편의 추억 영상이 되는 앱">
+<meta name="theme-color" content="#ffd23f">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png">
+<style>@font-face{font-family:"Nanum Pen Script";src:url(NanumPen.ttf);font-display:swap}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a18);--ink:light-dark(#22201c,#f4f1ea);--soft:light-dark(#66615a,#b5afa4);--line:light-dark(#d9d5cc,#45413a);--card:light-dark(#fff,#272522);--tint:light-dark(#f4f2ed,#302d29);--cover:light-dark(#ffd23f,#e9b92a);--blue:light-dark(#2350cc,#92aefa);--onblue:light-dark(#fff,#14182a);--red:light-dark(#c4331f,#ff9280)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Nanum Pen Script","Noto Sans KR",cursive;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}img,video,canvas{max-width:100%;display:block}[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 16px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--blue);color:var(--onblue);border-color:transparent;font-weight:700}
+.big{min-height:54px;padding:10px 26px;font-size:18px}
+.txt{border:0;background:none;color:var(--blue);padding:8px 4px}.danger{color:var(--red)}
+.wrap{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+.col{max-width:720px}
+/* 표지 */
+.cover{background:var(--cover);color:#22201c;overflow:hidden;position:relative}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:end;gap:24px;padding-top:44px}
+.cover h1{font-size:clamp(64px,11vw,124px)}.cover p{font-size:18px;max-width:25em;margin:12px 0 22px}
+.cover .txts{padding-bottom:88px;position:relative;z-index:1}.cover .go{background:#22201c;color:#fff}.cover #inst{background:#fff;border-color:#22201c}
+.rings{position:absolute;inset:0 0 auto;height:22px;background:radial-gradient(circle at 18px 9px,#22201c 5px,#0000 5.5px) 0 0/36px 22px}
+.cover,.head,.ask{color-scheme:light}.cover svg{overflow:visible;width:100%;height:auto;display:block}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px;padding-block:18px 28px}
+.book{padding:0;text-align:start;border:0;background:none;border-radius:0}.book .pg{aspect-ratio:4/3;background:var(--tint);border:1.5px solid var(--ink);border-top:12px solid var(--cover);overflow:hidden;display:grid;place-items:center;transition:transform .2s}
+.book:hover .pg{transform:translateY(-4px)}.book img{width:100%;height:100%;object-fit:cover}.book b{display:block;font:400 28px/1.1 "Nanum Pen Script",cursive;margin-top:10px}.book small,small{font-size:14px;color:var(--soft)}
+.sec{padding-top:32px}.sec h2{font-size:38px}
+/* 위 줄 */
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-block:12px;flex-wrap:wrap}
+/* 패턴 */
+.pats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;padding-block:20px 48px}
+.pat{border:1.5px solid var(--ink);padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--card)}.pat h2{font-size:34px}.pat .go{margin-top:auto}
+.seq{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;font-size:15px}.seq li:not(:last-child)::after{content:"→";color:var(--soft);margin-inline:6px}.seq .b{color:var(--blue);font-weight:700}
+.step{display:flex;align-items:center;gap:10px}.step button{width:44px;padding:0;font-size:20px}
+/* 순서판 */
+.head{background:var(--cover);color:#22201c;padding-block:6px 22px}.head .top button{background:none;color:#22201c;border-color:#22201c55}.head input{width:100%;background:none;border:0;border-bottom:2px solid #22201c44;padding:6px 0;min-height:44px;border-radius:0}.head input::placeholder{color:#22201c99}.head input:focus{outline:0;border-color:#22201c}
+.head #title{font:400 clamp(38px,8vw,56px)/1.1 "Nanum Pen Script",cursive}.head label{font-size:14px;display:block}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 20px;margin-top:10px}
+.board{list-style:none;margin:0;padding:22px 0 8px}
+.board li{position:relative}.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border:1.5px solid var(--line);background:var(--card);padding:10px 12px 10px 4px}
+.full .row{border-color:var(--ink)}.row .open{border:0;background:none;text-align:start;padding:4px 0;min-height:52px;border-radius:0}.row b{font-size:17px;font-weight:700}.row .open span{display:block;font-size:15px;color:var(--soft)}.row .open .say{color:var(--ink)}
+.grip{border:0;background:none;padding:0;width:44px;touch-action:none;cursor:grab;color:var(--soft);display:grid;place-items:center}
+.thumbs{display:flex}.thumbs img{width:56px;height:56px;object-fit:cover;border:2px solid var(--card)}.thumbs img+img{margin-inline-start:-30px}
+.day .row{border:0;border-bottom:3px solid var(--cover);padding-top:22px;background:none}.day b{font:400 34px/1 "Nanum Pen Script",cursive}
+.drag{opacity:.55}.ins{display:grid;place-items:center;height:36px;position:relative}.ins::before{content:"";position:absolute;inset:0 auto 0 50%;border-inline-start:2px dashed var(--line)}
+.ins button{min-height:36px;height:36px;width:44px;padding:0;border:0;background:none;position:relative;display:grid;place-items:center}.ins i{width:26px;height:26px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);font:400 18px/22px system-ui;text-align:center;color:var(--blue)}.ins button:hover i{background:var(--blue);color:var(--onblue)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding-block:12px;z-index:5}.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+/* 칸 */
+.fld{display:grid;gap:6px;margin-top:18px}.fld>label,.lab{font-weight:700;font-size:15px}.in{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;min-height:46px}textarea.in{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 18px}.time{display:flex;gap:8px}.time button{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:99px;padding:6px 16px}[aria-pressed=true],[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.name{border:0;background:none;padding:4px 0;width:100%;font:400 46px/1.1 "Nanum Pen Script",cursive;border-bottom:2px solid var(--line)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.ph figure{margin:0;border:1.5px solid var(--line);background:var(--card)}.ph img{width:100%;aspect-ratio:1;object-fit:cover}.ph .ctl{display:flex}.ph .ctl button{flex:1;border:0;border-radius:0;padding:0;background:none}
+.ph input{width:calc(100% - 16px);margin:0 8px}.ph small{padding:0 8px;display:block}
+.add{border:2px dashed var(--blue);color:var(--blue);background:none;min-height:130px;font-weight:700;padding:8px}.tray{display:flex;gap:8px;overflow-x:auto;padding:4px}.tray button{flex:none;padding:0;border-radius:0;border:1.5px solid var(--line);position:relative}.tray img{width:84px;height:84px;object-fit:cover}
+.ask{background:var(--cover);color:#22201c;padding:18px;margin-top:26px;display:grid;gap:12px}.ask h2{font-size:32px}.ask .in{background:#fff;border-color:#22201c66;color:#22201c}.ask button{background:#fff;color:#22201c;border-color:#22201c66}.ask .txt{background:none;color:#22201c;text-decoration:underline;border:0}.ask img{max-height:240px;object-fit:contain;justify-self:start}.ask .rec{background:#c4331f;color:#fff}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ask audio{width:100%}
+/* 영상 */
+.film{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:28px;padding-block:8px 48px;align-items:start}.stage{background:var(--tint);display:grid;place-items:center}.stage canvas,.stage video{max-height:68vh;width:auto;max-width:100%}
+.play{display:flex;gap:12px;align-items:center;padding-top:10px}.play input{flex:1;accent-color:var(--blue);height:44px}.play span{font-variant-numeric:tabular-nums;font-size:15px}
+.film .fld:first-child{margin-top:0}.prog{height:14px;background:var(--tint);border:1.5px solid var(--ink)}.prog i{display:block;height:100%;background:var(--blue);width:0}
+.done{border:1.5px solid var(--ink);padding:16px;display:grid;gap:12px;margin-top:20px}.done h2{font-size:34px}
+dialog{border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);max-width:min(560px,calc(100vw - 24px));width:100%;padding:20px}dialog::backdrop{background:#0008}dialog h2{font-size:34px;margin-bottom:12px}
+#toast{position:fixed;inset:auto 0 92px;margin:auto;width:fit-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:10px 18px;display:flex;gap:14px;align-items:center;z-index:20}#toast button{background:none;color:inherit;border:0;text-decoration:underline;padding:4px}
+@media(max-width:760px){.cover .wrap,.film{grid-template-columns:minmax(0,1fr)}.cover .wrap{gap:0;padding-top:40px}.cover .txts{padding-bottom:8px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stage canvas,.stage video{max-height:56vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="app"><header class="cover"><div class="wrap"><div class="txts"><h1>추억스케치</h1><p>스케치북을 펴고 있어요.</p></div></div></header></main>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="pick" accept="image/*,video/*" multiple hidden>
+<input type="file" id="pickv" accept="audio/*" hidden>
+<script src="js/data.js"></script><script src="js/store.js"></script><script src="js/mediabunny-1.25.0.min.js"></script><script src="js/video.js"></script><script src="js/app.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
